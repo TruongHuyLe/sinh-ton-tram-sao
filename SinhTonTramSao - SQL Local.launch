@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<launchConfiguration type="org.eclipse.jdt.launching.localJavaApplication">
+    <mapAttribute key="org.eclipse.debug.core.environmentVariables">
+        <mapEntry key="TRAMSAO_DB_URL" value="jdbc:sqlserver://127.0.0.1:14330;databaseName=SinhTonTramSao;integratedSecurity=true;encrypt=true;trustServerCertificate=true"/>
+    </mapAttribute>
+    <stringAttribute key="org.eclipse.jdt.launching.PROJECT_ATTR" value="SinhTonTramSao"/>
+    <stringAttribute key="org.eclipse.jdt.launching.MAIN_TYPE" value="tramsao.GameApp"/>
+    <stringAttribute key="org.eclipse.jdt.launching.VM_ARGUMENTS" value="-Djava.library.path=&quot;${workspace_loc:/SinhTonTramSao/lib}&quot;"/>
+</launchConfiguration>
