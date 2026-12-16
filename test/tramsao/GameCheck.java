@@ -1140,9 +1140,10 @@ final class GameCheck {
             button(menu, "Bắt đầu nhiệm vụ").doClick();
             JFrame campaign = visibleFrame();
             stagePicker(campaign).setSelectedIndex(3);
+            boolean sqlConfigured = new Database().configured();
             require(!button(campaign, "Thường  ·  -2%").isEnabled()
-                    && button(campaign, "Đăng nhập để mở màn 4–10").isVisible(),
-                    "Stage 4 is gated behind sign-in in guest mode");
+                    && button(campaign, "Đăng nhập để mở màn 4–10").isVisible() == sqlConfigured,
+                    "Stage 4 is locked until cleared (and gated behind sign-in only when SQL Server is configured)");
             stagePicker(campaign).setSelectedIndex(0);
             capture(campaign, output.resolve("campaign.png"));
             button(visibleFrame(), "Thường  ·  -2%").doClick();

@@ -400,6 +400,10 @@ public final class GameApp {
         };
     }
 
+    private boolean allStagesUnlockedByMode() {
+        return player != null || !database.configured();
+    }
+
     private JPanel menu() {
         JPanel choices = column(
                 label(Lang.t("CHIẾN DỊCH THOÁT HIỂM", "ESCAPE CAMPAIGN"), 13, ACCENT, true),
@@ -440,13 +444,16 @@ public final class GameApp {
         choices.setPreferredSize(new Dimension(415, 490));
         card(choices);
         JPanel panel = split(choices, new StationMap(null, false), BorderLayout.WEST);
-        String progressStatus = player == null
-                ? Lang.t("Chế độ khách chơi tối đa " + Campaign.GUEST_STAGE_LIMIT
-                        + " màn đầu. Đăng nhập để mở đủ 10 màn và lưu SQL Server.",
-                        "Guest mode unlocks the first " + Campaign.GUEST_STAGE_LIMIT
-                                + " stages. Sign in for all 10 stages & SQL Server saves.")
-                : Lang.t("Tạm dừng trong nhiệm vụ để lưu tiến độ.",
-                        "Pause during a mission to save your progress.");
+        String progressStatus = player != null
+                ? Lang.t("Tạm dừng trong nhiệm vụ để lưu tiến độ.",
+                        "Pause during a mission to save your progress.")
+                : !database.configured()
+                        ? Lang.t("Chế độ Offline: chơi trọn bộ 10 màn, lưu tiến trình trên máy. Kết nối SQL Server để đồng bộ & BXH.",
+                                "Offline mode: all 10 stages playable with local saves. Connect SQL Server for cloud sync & leaderboard.")
+                        : Lang.t("Chế độ khách chơi tối đa " + Campaign.GUEST_STAGE_LIMIT
+                                + " màn đầu. Đăng nhập để mở đủ 10 màn và lưu SQL Server.",
+                                "Guest mode unlocks the first " + Campaign.GUEST_STAGE_LIMIT
+                                        + " stages. Sign in for all 10 stages & SQL Server saves.");
         if (persistCampaign && !campaign.writable()) {
             progressStatus = Lang.t(
                     "Không ghi được hồ sơ trên máy. Mở khóa hiện chỉ được giữ trong phiên này.",
@@ -887,8 +894,8 @@ public final class GameApp {
                     int index, boolean selected, boolean focus) {
                 super.getListCellRendererComponent(list, value, index, selected, focus);
                 Mission.Scenario stage = (Mission.Scenario) value;
-                boolean signedIn = player != null;
-                boolean guestLocked = campaign.guestLocked(stage, signedIn);
+                boolean unlockedAll = allStagesUnlockedByMode();
+                boolean guestLocked = campaign.guestLocked(stage, unlockedAll);
                 String status = guestLocked ? Lang.t("Cần đăng nhập", "Sign in required")
                         : campaign.complete(stage) ? Lang.t("Hoàn tất", "Cleared")
                         : campaign.available(stage) ? Lang.t("Sẵn sàng", "Ready")
@@ -896,7 +903,7 @@ public final class GameApp {
                 setText((index + 1) + "   " + stage.label() + "   ·   " + status);
                 setFont(BODY.deriveFont(java.awt.Font.BOLD));
                 setBackground(selected ? LINE : PANEL);
-                setForeground(campaign.available(stage, signedIn) ? TEXT : MUTED);
+                setForeground(campaign.available(stage, unlockedAll) ? TEXT : MUTED);
                 setBorder(BorderFactory.createCompoundBorder(
                         BorderFactory.createLineBorder(focus ? ACCENT : getBackground()),
                         BorderFactory.createEmptyBorder(8, 16, 8, 12)));
@@ -911,7 +918,7 @@ public final class GameApp {
         JLabel unlock = label("", 15, GOLD, true);
         JButton signInGate = button(Lang.t("Đăng nhập để mở màn 4–10", "Sign in to unlock stages 4–10"),
                 false, () -> open(Screen.LOGIN));
-        signInGate.setVisible(player == null);
+        signInGate.setVisible(!allStagesUnlockedByMode());
         JCheckBox bringEmp = new JCheckBox(Lang.t(
                 "Mang 1 Xung EMP [X] (Kho: " + campaign.empStock() + ")",
                 "Bring 1 EMP Pulse [X] (Stock: " + campaign.empStock() + ")"),
@@ -953,7 +960,7 @@ public final class GameApp {
             JButton launch = button(difficulty.label() + "  ·  -" + difficulty.drain + "%",
                     difficulty == Mission.Difficulty.NORMAL, () -> {
                         Mission.Scenario stage = stages.getSelectedValue();
-                        if (stage == null || !campaign.available(stage, player != null)) return;
+                        if (stage == null || !campaign.available(stage, allStagesUnlockedByMode())) return;
                         int empCharges = (bringEmp.isSelected() && campaign.consumeEmpForMission()) ? 1 : 0;
                         boolean o2Boost = bringBoost.isSelected() && campaign.consumeOxygenBoostForMission();
                         if (empCharges > 0 || o2Boost) syncProgressAsync();
@@ -986,9 +993,9 @@ public final class GameApp {
         stages.addListSelectionListener(event -> {
             Mission.Scenario stage = stages.getSelectedValue();
             if (stage == null) return;
-            boolean signedIn = player != null;
-            boolean guestLocked = campaign.guestLocked(stage, signedIn);
-            boolean available = campaign.available(stage, signedIn);
+            boolean unlockedAll = allStagesUnlockedByMode();
+            boolean guestLocked = campaign.guestLocked(stage, unlockedAll);
+            boolean available = campaign.available(stage, unlockedAll);
             title.setText(stage.label());
             briefing.setText(stage.briefing());
             if (guestLocked) {
@@ -1017,7 +1024,7 @@ public final class GameApp {
             for (JButton launch : launchButtons) launch.setEnabled(available);
             showPreview.accept(Mission.Difficulty.NORMAL);
         });
-        int maxIdx = player == null
+        int maxIdx = !allStagesUnlockedByMode()
                 ? Math.min(campaign.cleared(), Campaign.GUEST_STAGE_LIMIT - 1)
                 : Math.min(campaign.cleared(), Mission.Scenario.values().length - 1);
         stages.setSelectedIndex(maxIdx);
@@ -1133,7 +1140,7 @@ public final class GameApp {
                         ? Lang.t("Đủ coin để mua ngay", "Enough coins to buy now")
                         : Lang.t("Cần thêm " + missing + " coin (Giá: " + skin.price + ")",
                                 "Need " + missing + " more coins (Price: " + skin.price + ")");
-            } else if (player == null && skin.unlockStage > Campaign.GUEST_STAGE_LIMIT) {
+            } else if (!allStagesUnlockedByMode() && skin.unlockStage > Campaign.GUEST_STAGE_LIMIT) {
                 requirement = Lang.t("Đăng nhập & qua màn " + skin.unlockStage,
                         "Sign in & clear Stage " + skin.unlockStage);
             } else {
@@ -1800,7 +1807,7 @@ public final class GameApp {
             if (stageNum < Mission.Scenario.values().length) {
                 result.add(Box.createVerticalStrut(10));
                 String nextName = Mission.Scenario.values()[stageNum].label();
-                String nextNotice = (player == null && stageNum >= Campaign.GUEST_STAGE_LIMIT)
+                String nextNotice = (!allStagesUnlockedByMode() && stageNum >= Campaign.GUEST_STAGE_LIMIT)
                         ? Lang.t("Màn kế tiếp  ·  " + nextName + " (Đăng nhập SQL Server để mở)",
                                 "Next stage  ·  " + nextName + " (Sign in to unlock)")
                         : Lang.t("Màn kế tiếp  ·  ", "Next stage  ·  ") + nextName;
