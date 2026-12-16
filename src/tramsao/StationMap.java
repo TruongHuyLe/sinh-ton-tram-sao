@@ -242,16 +242,12 @@ final class StationMap extends JPanel {
         int px = left + (int) Math.round(smoothTileX * size);
         int py = top + (int) Math.round(smoothTileY * size);
 
-        // Subtle footstep / thruster dust trail while moving
+        // Custom per-skin footstep / thruster / VIP energy trail while moving
         if (walkPhase > 0.0 && walkPhase < 0.95) {
             Graphics2D trail = (Graphics2D) g.create();
-            int trailAlpha = (int) Math.round(105 * (1.0 - walkPhase));
             int tx = left + mission.prevX * size + size / 2;
             int ty = top + mission.prevY * size + size / 2;
-            trail.setColor(new Color(mission.skin.accent.getRed(), mission.skin.accent.getGreen(),
-                    mission.skin.accent.getBlue(), Math.max(0, trailAlpha)));
-            int tr = Math.max(3, (int) Math.round(size * 0.16 * (1.0 - walkPhase * 0.4)));
-            trail.fillOval(tx - tr, ty - tr, tr * 2, tr * 2);
+            mission.skin.paintTrail(trail, tx, ty, size, walkPhase, now);
             trail.dispose();
         }
 
@@ -262,13 +258,21 @@ final class StationMap extends JPanel {
         // Soft ambient player halo
         Graphics2D halo = (Graphics2D) g.create();
         Color haloColor = recentlyHit ? BLOOD_BRIGHT : mission.skin.accent;
-        halo.setColor(new Color(haloColor.getRed(), haloColor.getGreen(), haloColor.getBlue(), 42));
-        halo.fillOval(px - 2, py - 2, size + 2, size + 2);
+        int haloAlpha = mission.skin.tier == Skin.Tier.PREMIUM && !recentlyHit ? 56 : 42;
+        halo.setColor(new Color(haloColor.getRed(), haloColor.getGreen(), haloColor.getBlue(), haloAlpha));
+        halo.fillOval(px - 3, py - 3, size + 4, size + 4);
         halo.dispose();
 
-        g.setColor(recentlyHit ? BLOOD_BRIGHT : mission.skin.accent);
-        g.setStroke(new BasicStroke(recentlyHit ? 2.6f : 1.9f));
-        g.drawRoundRect(px + 1, py + 1, size - 4, size - 4, 8, 8);
+        if (recentlyHit || mission.skin.tier == Skin.Tier.NORMAL) {
+            g.setColor(recentlyHit ? BLOOD_BRIGHT : mission.skin.accent);
+            g.setStroke(new BasicStroke(recentlyHit ? 2.6f : 1.9f));
+            g.drawRoundRect(px + 1, py + 1, size - 4, size - 4, 8, 8);
+        } else {
+            g.setColor(new Color(mission.skin.accent.getRed(), mission.skin.accent.getGreen(),
+                    mission.skin.accent.getBlue(), 125));
+            g.setStroke(new BasicStroke(1.5f));
+            g.drawRoundRect(px + 1, py + 1, size - 4, size - 4, 9, 9);
+        }
         mission.skin.paint(g, px + 1, py + 1, size - 4, now,
                 mission.facingX, mission.facingY, walkPhase, lowVital);
         if (recentlyHit && hit.kind() != Mission.HitKind.OXYGEN) {

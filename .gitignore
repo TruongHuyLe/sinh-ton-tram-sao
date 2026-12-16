@@ -4,3 +4,9 @@
 /lib/*.jar
 /lib/*.dll
 /.metadata/
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/dist/
+/android/local.properties
+*.apk

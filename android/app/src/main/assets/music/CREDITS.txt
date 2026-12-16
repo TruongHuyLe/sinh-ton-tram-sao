@@ -1,0 +1,14 @@
+Nhạc nền mã nguồn mở sử dụng trong Sinh Tồn Trạm Sao
+Nguồn: https://opengameart.org (Giấy phép CC0 1.0 Universal - Public Domain)
+
+- menu.mid    : Stranger Synth Retro Ambient Soundtrack — https://opengameart.org/content/stranger-synth-retro-ambient-soundtrack
+- stage01.mid : Derelict — https://opengameart.org/content/derelict
+- stage02.mid : Sinking Feeling — https://opengameart.org/content/sinking-feeling
+- stage03.mid : SpaceTune Old School Style — https://opengameart.org/content/spacetune-old-school-style
+- stage04.mid : Crystal Cave (MIDI Pack 3) — https://opengameart.org/content/midi-pack-3-35-so-far
+- stage05.mid : Fast Space Tune — https://opengameart.org/content/fast-space-tune-type
+- stage06.mid : Creepy Ambient Loop — https://opengameart.org/content/creepy-ambient-loop
+- stage07.mid : Sawtooth With Drums (MIDI Pack 3) — https://opengameart.org/content/midi-pack-3-35-so-far
+- stage08.mid : Melchak Horde Drone (MIDI Pack 3) — https://opengameart.org/content/midi-pack-3-35-so-far
+- stage09.mid : Telos Creepy Walk (MIDI Pack 3) — https://opengameart.org/content/midi-pack-3-35-so-far
+- stage10.mid : Melchak Cave Boss (MIDI Pack 2) — https://opengameart.org/content/midi-pack-2-27-new-tunes

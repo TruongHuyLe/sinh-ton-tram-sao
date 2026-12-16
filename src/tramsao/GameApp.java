@@ -3,6 +3,7 @@ package tramsao;
 import static tramsao.Theme.*;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -332,7 +333,7 @@ public final class GameApp {
             ensurePlayEffectTimer();
         }
         if (next == Screen.ARMORY) {
-            effectTimer.setDelay(90);
+            effectTimer.setDelay(45);
             effectTimer.start();
         }
     }
@@ -1079,14 +1080,17 @@ public final class GameApp {
                 @Override
                 protected void paintComponent(Graphics graphics) {
                     super.paintComponent(graphics);
-                    int size = Math.min(getWidth() - 8, getHeight() - 8);
-                    if (size > 0) skin.paint((Graphics2D) graphics,
-                            (getWidth() - size) / 2, (getHeight() - size) / 2, size, System.currentTimeMillis());
+                    Graphics2D g2 = (Graphics2D) graphics;
+                    long now = System.currentTimeMillis();
+                    skin.paintCardBackdrop(g2, getWidth(), getHeight(), now);
+                    int size = Math.min(getWidth() - 28, getHeight() - 20);
+                    if (size > 0) skin.paint(g2,
+                            (getWidth() - size) / 2, (getHeight() - size) / 2 + 1, size, now);
                 }
             };
             portrait.setOpaque(false);
-            portrait.setPreferredSize(new Dimension(90, 94));
-            portrait.setMaximumSize(new Dimension(Integer.MAX_VALUE, 94));
+            portrait.setPreferredSize(new Dimension(112, 116));
+            portrait.setMaximumSize(new Dimension(Integer.MAX_VALUE, 116));
 
             JButton actionBtn;
             if (equipped) {
@@ -1143,8 +1147,12 @@ public final class GameApp {
                     tierLabel, label(requirement, 13, MUTED, false), actionBtn);
             card(card);
             if (skin.tier == Skin.Tier.PREMIUM) {
-                card.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(GOLD),
-                        BorderFactory.createEmptyBorder(15, 15, 15, 15)));
+                Color innerEdge = new Color(skin.accent.getRed(), skin.accent.getGreen(), skin.accent.getBlue(), 135);
+                card.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(GOLD),
+                        BorderFactory.createCompoundBorder(
+                                BorderFactory.createLineBorder(innerEdge),
+                                BorderFactory.createEmptyBorder(14, 14, 14, 14))));
             }
             gridPanel.add(card);
         }
